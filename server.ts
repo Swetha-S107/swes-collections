@@ -526,7 +526,8 @@ function classifyAppsScriptResponse(
   httpOk: boolean,
   httpStatus: number,
   contentType: string,
-  rawText: string
+  rawText: string,
+  responseType: 'sheet' | 'contract_probe' = 'sheet'
 ): { ok: boolean; parsed: Record<string, unknown> | null; reason: string } {
   if (!httpOk) {
     return { ok: false, parsed: null, reason: `Google Sheets relay returned HTTP ${httpStatus}.` };
@@ -569,6 +570,26 @@ function classifyAppsScriptResponse(
       ) {
         const scriptErr = String(parsed.message || parsed.error || 'Apps Script error').slice(0, 140);
         return { ok: false, parsed, reason: `Google Apps Script error: ${scriptErr}` };
+      }
+      if (responseType === 'contract_probe') {
+        const tabs = parsed.tabs;
+        if (
+          parsed.ok === true &&
+          parsed.probe === true &&
+          typeof tabs === 'object' &&
+          tabs !== null &&
+          'orders' in tabs &&
+          tabs.orders === true &&
+          'contactMessages' in tabs &&
+          tabs.contactMessages === true
+        ) {
+          return { ok: true, parsed, reason: 'Google Sheets contract probe confirmed both tabs.' };
+        }
+        return {
+          ok: false,
+          parsed,
+          reason: 'Google Apps Script contract probe did not confirm both required tabs.',
+        };
       }
       if (!('sheetName' in parsed) && !('tab' in parsed)) {
         return {
@@ -1904,7 +1925,8 @@ async function startServer() {
         result.httpOk,
         result.httpStatus,
         result.contentType,
-        result.rawText
+        result.rawText,
+        'contract_probe'
       );
       if (!classified.ok) {
         res.status(502).json({
