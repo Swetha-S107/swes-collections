@@ -1,0 +1,351 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Catalog product item sold by SWES COLLECTIONS.",
+      "type": "object",
+      "properties": {
+        "sku": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[A-Z0-9_-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-z0-9-]+$" },
+        "priceInr": { "type": "number" },
+        "discountPriceInr": { "type": "number" },
+        "stock": { "type": "number" },
+        "manualOutOfStock": { "type": "boolean" },
+        "lastStockEventId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_-]+$" },
+        "galleryCount": { "type": "number" },
+        "imageUrl": { "type": "string", "maxLength": 200000 },
+        "imagePosition": { "type": "string", "maxLength": 40 },
+        "isDemo": { "type": "boolean" },
+        "isBestSeller": { "type": "boolean" },
+        "isNewArrival": { "type": "boolean" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sku", "name", "description", "category", "priceInr", "stock", "imageUrl", "isDemo", "isBestSeller", "isNewArrival", "isActive", "createdAt", "updatedAt"]
+    },
+    "ProductMedia": {
+      "title": "ProductMedia",
+      "description": "Permanent gallery photo stored inside a product subcollection.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "url": { "type": "string", "minLength": 1, "maxLength": 200000 },
+        "sortOrder": { "type": "number" },
+        "isPrimary": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "url", "sortOrder", "isPrimary", "createdAt", "updatedAt"]
+    },
+    "StockEvent": {
+      "title": "StockEvent",
+      "description": "Immutable idempotency ledger entry preventing duplicate stock reductions or cancellation restorations.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "type": { "type": "string", "enum": ["decrement", "restore"] },
+        "quantity": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "productId", "ownerId", "type", "quantity", "createdAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Product collection or category metadata.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-z0-9-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 400 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "name", "description", "sortOrder", "updatedAt"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Public storefront configuration, delivery rates, banners, and policy text.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "tagline": { "type": "string", "maxLength": 160 },
+        "whatsappNumber": { "type": "string", "maxLength": 24 },
+        "instagramHandle": { "type": "string", "maxLength": 64 },
+        "deliveryChargeInr": { "type": "number" },
+        "freeDeliveryThresholdInr": { "type": "number" },
+        "deliveryRatesConfigured": { "type": "boolean" },
+        "serviceabilityMode": { "type": "string", "enum": ["manual_review", "allowlist_only", "all_tn"] },
+        "serviceablePincodes": { "type": "string", "maxLength": 2000 },
+        "upiEnabled": { "type": "boolean" },
+        "upiId": { "type": "string", "maxLength": 120 },
+        "upiPayeeName": { "type": "string", "maxLength": 80 },
+        "upiInstructions": { "type": "string", "maxLength": 400 },
+        "announcementText": { "type": "string", "maxLength": 180 },
+        "shippingPolicy": { "type": "string", "maxLength": 2000 },
+        "returnPolicy": { "type": "string", "maxLength": 2000 },
+        "privacyPolicy": { "type": "string", "maxLength": 2000 },
+        "termsPolicy": { "type": "string", "maxLength": 2000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["brandName", "tagline", "whatsappNumber", "instagramHandle", "deliveryChargeInr", "freeDeliveryThresholdInr", "deliveryRatesConfigured", "announcementText", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order or unpaid checkout enquiry restricted to owner and admin.",
+      "type": "object",
+      "properties": {
+        "orderCode": { "type": "string", "minLength": 6, "maxLength": 40, "pattern": "^SWES-[A-Z0-9-]+$" },
+        "idempotencyKey": { "type": "string", "maxLength": 80 },
+        "trackingKey": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "mobile": { "type": "string", "pattern": "^[6-9][0-9]{9}$" },
+        "email": { "type": "string", "maxLength": 140 },
+        "houseAddress": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "street": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "addressLine": { "type": "string", "maxLength": 240 },
+        "landmark": { "type": "string", "maxLength": 160 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "district": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "state": { "type": "string", "enum": ["Tamil Nadu"] },
+        "pincode": { "type": "string", "pattern": "^[1-9][0-9]{5}$" },
+        "serviceabilityNote": { "type": "string", "maxLength": 240 },
+        "subtotalInr": { "type": "number" },
+        "discountInr": { "type": "number" },
+        "deliveryChargeInr": { "type": "number" },
+        "totalInr": { "type": "number" },
+        "itemCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending_payment", "awaiting_payment", "verification_pending", "paid", "confirmed", "processing", "packed", "shipped", "out_for_delivery", "delivered", "cancelled"] },
+        "paymentMethod": { "type": "string", "enum": ["cod", "gpay", "upi"] },
+        "paymentStatus": { "type": "string", "enum": ["unpaid", "verification_pending", "payment_disabled_setup_pending", "failed", "paid_verified"] },
+        "paymentTransactionId": { "type": "string", "maxLength": 120 },
+        "upiUtr": { "type": "string", "maxLength": 32 },
+        "upiApp": { "type": "string", "maxLength": 32 },
+        "expectedDeliveryDate": { "type": "string", "maxLength": 40 },
+        "courierName": { "type": "string", "maxLength": 80 },
+        "courierTrackingId": { "type": "string", "maxLength": 80 },
+        "courierTrackingUrl": { "type": "string", "maxLength": 300 },
+        "whatsappOptIn": { "type": "boolean" },
+        "emailNotificationStatus": { "type": "string", "enum": ["sent", "failed", "not_configured", "skipped_no_opt_in"] },
+        "emailNotificationNote": { "type": "string", "maxLength": 240 },
+        "whatsappNotificationStatus": { "type": "string", "enum": ["sent", "failed", "not_configured", "skipped_no_opt_in"] },
+        "whatsappNotificationNote": { "type": "string", "maxLength": 240 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "stockAdjusted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderCode", "ownerId", "customerName", "mobile", "email", "houseAddress", "street", "city", "district", "state", "pincode", "subtotalInr", "deliveryChargeInr", "totalInr", "itemCount", "status", "paymentStatus", "createdAt", "updatedAt"]
+    },
+    "OrderItem": {
+      "title": "OrderItem",
+      "description": "Individual product line item inside an order subcollection.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "sku": { "type": "string", "maxLength": 40 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "imageUrl": { "type": "string", "maxLength": 200000 },
+        "unitPriceInr": { "type": "number" },
+        "originalPriceInr": { "type": "number" },
+        "quantity": { "type": "number" },
+        "lineTotalInr": { "type": "number" }
+      },
+      "required": ["orderId", "ownerId", "productId", "sku", "name", "unitPriceInr", "quantity", "lineTotalInr"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Payment transaction record linked to an order.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "gateway": { "type": "string", "enum": ["cod", "gpay", "upi", "razorpay"] },
+        "status": { "type": "string", "enum": ["not_configured", "pending", "verification_pending", "failed", "verified"] },
+        "amountInr": { "type": "number" },
+        "currency": { "type": "string", "enum": ["INR"] },
+        "upiApp": { "type": "string", "maxLength": 32 },
+        "utrNumber": { "type": "string", "pattern": "^[A-Z0-9]{8,22}$" },
+        "screenshotUrl": { "type": "string", "maxLength": 200000 },
+        "customerNote": { "type": "string", "maxLength": 300 },
+        "adminNote": { "type": "string", "maxLength": 300 },
+        "verifiedBy": { "type": "string", "maxLength": 140 },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "verifiedAt": { "type": "string", "format": "date-time" },
+        "razorpayOrderId": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "ownerId", "gateway", "status", "amountInr", "currency", "createdAt"]
+    },
+    "UpiClaim": {
+      "title": "UpiClaim",
+      "description": "Uniqueness lock preventing the same UPI UTR from being submitted twice across orders.",
+      "type": "object",
+      "properties": {
+        "utrNumber": { "type": "string", "pattern": "^[A-Z0-9]{8,22}$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "amountInr": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["utrNumber", "orderId", "ownerId", "amountInr", "createdAt"]
+    },
+    "WishlistItem": {
+      "title": "WishlistItem",
+      "description": "User-saved product reference stored inside user scope.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "ownerId", "addedAt"]
+    },
+    "SavedAddress": {
+      "title": "SavedAddress",
+      "description": "Private customer delivery address stored under the owner's user scope.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "label": { "type": "string", "maxLength": 60 },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "mobile": { "type": "string", "pattern": "^[6-9][0-9]{9}$" },
+        "houseAddress": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "street": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "addressLine": { "type": "string", "maxLength": 240 },
+        "landmark": { "type": "string", "maxLength": 160 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "district": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "state": { "type": "string", "enum": ["Tamil Nadu"] },
+        "pincode": { "type": "string", "pattern": "^[1-9][0-9]{5}$" },
+        "fullAddress": { "type": "string", "minLength": 4, "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "customerName", "email", "mobile", "houseAddress", "street", "city", "district", "state", "pincode", "fullAddress", "createdAt", "updatedAt"]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Customer contact enquiry visible only to admins.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "phone": { "type": "string", "maxLength": 24 },
+        "email": { "type": "string", "maxLength": 140 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["new", "read", "replied"] },
+        "sheetsStatus": { "type": "string", "enum": ["saved", "failed", "not_configured"] },
+        "whatsappStatus": { "type": "string", "enum": ["sent", "failed", "not_configured"] },
+        "whatsappNote": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "email", "message", "createdAt"]
+    },
+    "OrderTracking": {
+      "title": "OrderTracking",
+      "description": "PII-minimized tracking snapshot keyed by SHA-256(lower(orderCode)) allowing non-enumerable Order ID-only customer tracking.",
+      "type": "object",
+      "properties": {
+        "orderCode": { "type": "string", "minLength": 6, "maxLength": 40, "pattern": "^SWES-[A-Z0-9-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "orderDateText": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["pending_payment", "awaiting_payment", "verification_pending", "paid", "confirmed", "processing", "packed", "shipped", "out_for_delivery", "delivered", "cancelled"] },
+        "paymentMethod": { "type": "string", "enum": ["cod", "gpay", "upi"] },
+        "paymentStatus": { "type": "string", "enum": ["unpaid", "verification_pending", "payment_disabled_setup_pending", "failed", "paid_verified"] },
+        "totalInr": { "type": "number" },
+        "itemCount": { "type": "number" },
+        "itemsSummary": { "type": "string", "maxLength": 600 },
+        "city": { "type": "string", "maxLength": 80 },
+        "district": { "type": "string", "maxLength": 80 },
+        "pincode": { "type": "string", "pattern": "^[1-9][0-9]{5}$" },
+        "expectedDeliveryDate": { "type": "string", "maxLength": 40 },
+        "courierName": { "type": "string", "maxLength": 80 },
+        "courierTrackingId": { "type": "string", "maxLength": 80 },
+        "courierTrackingUrl": { "type": "string", "maxLength": 300 },
+        "upiUtr": { "type": "string", "maxLength": 32 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderCode", "orderId", "ownerId", "orderDateText", "status", "paymentMethod", "paymentStatus", "totalInr", "itemCount", "itemsSummary", "city", "district", "pincode", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator membership marker document.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 140 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Public catalog products managed strictly by admins."
+    },
+    "/products/{productId}/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/ProductMedia" },
+      "description": "Permanent multi-photo product gallery images managed strictly by admins."
+    },
+    "/stock_events/{eventId}": {
+      "schema": { "$ref": "#/entities/StockEvent" },
+      "description": "Immutable inventory ledger preventing duplicate stock decrements and cancellation restorations."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Product collections and category metadata managed strictly by admins."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Store settings including delivery fee, free delivery threshold, policies, and banners."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders containing PII; strictly restricted to owning user and admins."
+    },
+    "/orders/{orderId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/OrderItem" },
+      "description": "Order line items protected by parent order Master Gate."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Payment tracking documents; clients cannot forge paid/verified states."
+    },
+    "/upi_claims/{utrNumber}": {
+      "schema": { "$ref": "#/entities/UpiClaim" },
+      "description": "Immutable UTR uniqueness lock preventing duplicate payment submissions."
+    },
+    "/users/{userId}/wishlist/{productId}": {
+      "schema": { "$ref": "#/entities/WishlistItem" },
+      "description": "Private user wishlist subcollection."
+    },
+    "/users/{userId}/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/SavedAddress" },
+      "description": "Private customer saved delivery addresses strictly accessible only by the owning user."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "Customer support enquiries; strictly admin-readable only."
+    },
+    "/order_tracking/{trackingKey}": {
+      "schema": { "$ref": "#/entities/OrderTracking" },
+      "description": "Non-enumerable order tracking documents keyed by SHA-256(orderCode); excludes street address, phone, and email."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin role documents checked by isAdmin()."
+    }
+  }
+}

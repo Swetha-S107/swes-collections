@@ -1,0 +1,195 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Refined feminine boutique palette: ivory, blush pink, dusty rose, champagne gold */
+  --color-porcelain: #fdfbfa;
+  --color-ivory: #faf5f2;
+  --color-cream: #f4ebe6;
+  --color-blush: #f9ecf0;
+  --color-baby-pink: #f4dfe6;
+  --color-rose-border: #e8d5db;
+  --color-rose-accent: #a64b65;
+  --color-rose-deep: #8a3750;
+  --color-gold: #b9945e;
+  --color-gold-soft: #d8bd8d;
+  --color-gold-pale: #f5efe4;
+  --color-ink: #2a1f23;
+  --color-muted: #68525a;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--color-porcelain);
+    color: var(--color-ink);
+  }
+
+  body {
+    background-color: var(--color-porcelain);
+    color: var(--color-ink);
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, .font-editorial {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button, a, input, select, textarea {
+    outline-color: var(--color-rose-accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-rose-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Lightweight compositor-only boutique motion utilities */
+@keyframes swesGentleFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes swesSoftScaleIn {
+  0% {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes swesDrawerSlideIn {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes swesFadeBackdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes swesToastIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-50%, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.swes-hero-float {
+  animation: swesGentleFloat 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+.swes-hero-media {
+  animation: swesSoftScaleIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.swes-drawer-panel {
+  animation: swesDrawerSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.swes-backdrop {
+  animation: swesFadeBackdrop 0.2s ease-out both;
+}
+
+.swes-toast {
+  animation: swesToastIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Elegant champagne hairline divider */
+.swes-hairline-gold {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #d8bd8d, #e8d5db, transparent);
+}
+
+/* Subtle luxury button lift */
+.swes-btn-luxury {
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.swes-btn-luxury:hover:not(:disabled) {
+  transform: translate3d(0, -1px, 0);
+}
+
+.swes-btn-luxury:active:not(:disabled) {
+  transform: translate3d(0, 0, 0);
+}
+
+/* Custom subtle scrollbars for drawers and admin tables */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f4ebe6;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d8bfc7;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #b98f9b;
+}
+
+.swes-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.swes-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .swes-hero-float,
+  .swes-hero-media,
+  .swes-drawer-panel,
+  .swes-backdrop,
+  .swes-toast {
+    animation: none !important;
+  }
+}
