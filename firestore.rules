@@ -194,7 +194,7 @@ service cloud.firestore {
       && (!('paymentMethod' in data) || (data.paymentMethod in ['cod', 'gpay', 'upi']))
       && data.paymentStatus in ['unpaid', 'verification_pending', 'payment_disabled_setup_pending', 'failed', 'paid_verified']
       && (!('paymentTransactionId' in data) || (data.paymentTransactionId is string && data.paymentTransactionId.size() <= 120))
-      && (!('upiUtr' in data) || (data.upiUtr is string && data.upiUtr.matches('^[A-Z0-9]{8,22}$')))
+          && (!('upiUtr' in data) || (data.upiUtr is string && data.upiUtr.matches('^[A-Z0-9]{8,22}$')))
       && (!('upiApp' in data) || (data.upiApp is string && data.upiApp.size() <= 32))
       && (!('expectedDeliveryDate' in data) || (data.expectedDeliveryDate is string && data.expectedDeliveryDate.size() <= 40))
       && (!('courierName' in data) || (data.courierName is string && data.courierName.size() <= 80))
@@ -211,38 +211,64 @@ service cloud.firestore {
       && data.updatedAt is timestamp;
     }
 
-    function isValidOrderTracking(data) {
+    function isPublicOrderTracking(data) {
       return data.keys().hasAll([
-        'orderCode', 'orderId', 'ownerId', 'orderDateText', 'status',
-        'paymentMethod', 'paymentStatus', 'totalInr', 'itemCount',
-        'itemsSummary', 'city', 'district', 'pincode', 'updatedAt'
+        'orderCode', 'orderId', 'orderDateText', 'status',
+        'paymentMethod', 'paymentStatus', 'updatedAt'
       ])
       && data.keys().hasOnly([
-        'orderCode', 'orderId', 'ownerId', 'orderDateText', 'status',
-        'paymentMethod', 'paymentStatus', 'totalInr', 'itemCount',
-        'itemsSummary', 'city', 'district', 'pincode',
-        'expectedDeliveryDate', 'courierName', 'courierTrackingId', 'courierTrackingUrl',
-        'upiUtr', 'updatedAt'
+        'orderCode', 'orderId', 'orderDateText', 'status',
+        'paymentMethod', 'paymentStatus', 'expectedDeliveryDate',
+        'courierName', 'courierTrackingId', 'courierTrackingUrl', 'updatedAt'
       ])
       && data.orderCode is string && data.orderCode.size() >= 6 && data.orderCode.size() <= 40 && data.orderCode.matches('^SWES-[A-Z0-9\\-]+$')
       && data.orderId is string && isValidId(data.orderId)
-      && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
       && data.orderDateText is string && data.orderDateText.size() <= 64
       && data.status in ['pending_payment', 'awaiting_payment', 'verification_pending', 'paid', 'confirmed', 'processing', 'packed', 'shipped', 'out_for_delivery', 'delivered', 'cancelled']
       && data.paymentMethod in ['cod', 'gpay', 'upi']
       && data.paymentStatus in ['unpaid', 'verification_pending', 'payment_disabled_setup_pending', 'failed', 'paid_verified']
-      && data.totalInr is number && data.totalInr >= 0 && data.totalInr <= 5000000
-      && data.itemCount is number && data.itemCount >= 1 && data.itemCount <= 200
-      && data.itemsSummary is string && data.itemsSummary.size() <= 600
-      && data.city is string && data.city.size() <= 80
-      && data.district is string && data.district.size() <= 80
-      && data.pincode is string && data.pincode.size() == 6 && data.pincode.matches('^[1-9][0-9]{5}$')
       && (!('expectedDeliveryDate' in data) || (data.expectedDeliveryDate is string && data.expectedDeliveryDate.size() <= 40))
       && (!('courierName' in data) || (data.courierName is string && data.courierName.size() <= 80))
       && (!('courierTrackingId' in data) || (data.courierTrackingId is string && data.courierTrackingId.size() <= 80))
       && (!('courierTrackingUrl' in data) || (data.courierTrackingUrl is string && data.courierTrackingUrl.size() <= 300))
-      && (!('upiUtr' in data) || (data.upiUtr is string && data.upiUtr.matches('^[A-Z0-9]{8,22}$')))
       && data.updatedAt is timestamp;
+    }
+
+    function isValidOrderTracking(data) {
+      return isPublicOrderTracking(data)
+      || (
+        data.keys().hasAll([
+          'orderCode', 'orderId', 'ownerId', 'orderDateText', 'status',
+          'paymentMethod', 'paymentStatus', 'totalInr', 'itemCount',
+          'itemsSummary', 'city', 'district', 'pincode', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'orderCode', 'orderId', 'ownerId', 'orderDateText', 'status',
+          'paymentMethod', 'paymentStatus', 'totalInr', 'itemCount',
+          'itemsSummary', 'city', 'district', 'pincode',
+          'expectedDeliveryDate', 'courierName', 'courierTrackingId', 'courierTrackingUrl',
+          'upiUtr', 'updatedAt'
+        ])
+        && data.orderCode is string && data.orderCode.size() >= 6 && data.orderCode.size() <= 40 && data.orderCode.matches('^SWES-[A-Z0-9\\-]+$')
+        && data.orderId is string && isValidId(data.orderId)
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.orderDateText is string && data.orderDateText.size() <= 64
+        && data.status in ['pending_payment', 'awaiting_payment', 'verification_pending', 'paid', 'confirmed', 'processing', 'packed', 'shipped', 'out_for_delivery', 'delivered', 'cancelled']
+        && data.paymentMethod in ['cod', 'gpay', 'upi']
+        && data.paymentStatus in ['unpaid', 'verification_pending', 'payment_disabled_setup_pending', 'failed', 'paid_verified']
+        && data.totalInr is number && data.totalInr >= 0 && data.totalInr <= 5000000
+        && data.itemCount is number && data.itemCount >= 1 && data.itemCount <= 200
+        && data.itemsSummary is string && data.itemsSummary.size() <= 600
+        && data.city is string && data.city.size() <= 80
+        && data.district is string && data.district.size() <= 80
+        && data.pincode is string && data.pincode.size() == 6 && data.pincode.matches('^[1-9][0-9]{5}$')
+        && (!('expectedDeliveryDate' in data) || (data.expectedDeliveryDate is string && data.expectedDeliveryDate.size() <= 40))
+        && (!('courierName' in data) || (data.courierName is string && data.courierName.size() <= 80))
+        && (!('courierTrackingId' in data) || (data.courierTrackingId is string && data.courierTrackingId.size() <= 80))
+        && (!('courierTrackingUrl' in data) || (data.courierTrackingUrl is string && data.courierTrackingUrl.size() <= 300))
+      && (!('upiUtr' in data) || (data.upiUtr is string && data.upiUtr.matches('^[A-Z0-9]{8,22}$')))
+        && data.updatedAt is timestamp
+      );
     }
 
     function isValidOrderItem(data) {
@@ -773,40 +799,50 @@ service cloud.firestore {
       allow delete: if isVerifiedUser() && isValidId(enquiryId) && isAdmin();
     }
 
-    // 7b. Privacy-minimized order tracking snapshots keyed by SHA-256(lower(orderCode))
-    // Strictly non-enumerable (no list), excludes full street address, email, and phone
+    // 7b. Public order tracking snapshots are safe projections; legacy private snapshots require owner/admin access.
     match /order_tracking/{trackingKey} {
-      allow get: if isValidTrackingKey(trackingKey);
+      allow get: if isValidTrackingKey(trackingKey)
+        && (
+          isPublicOrderTracking(resource.data)
+          || (
+            isVerifiedUser()
+            && (
+              isAdmin()
+              || (
+                exists(/databases/$(database)/documents/orders/$(resource.data.orderId))
+                && get(/databases/$(database)/documents/orders/$(resource.data.orderId)).data.ownerId == request.auth.uid
+              )
+            )
+          )
+        );
       allow list: if false;
       allow create: if isVerifiedUser()
         && isValidTrackingKey(trackingKey)
-        && isValidOrderTracking(incoming())
+        && isPublicOrderTracking(incoming())
         && incoming().updatedAt == request.time
         && (
           isAdmin()
           || (
-            incoming().ownerId == request.auth.uid
-            && incoming().paymentStatus in ['unpaid', 'verification_pending', 'payment_disabled_setup_pending']
+            incoming().paymentStatus in ['unpaid', 'verification_pending', 'payment_disabled_setup_pending']
             && incoming().status in ['pending_payment', 'awaiting_payment', 'verification_pending']
             && existsAfter(/databases/$(database)/documents/orders/$(incoming().orderId))
             && getAfter(/databases/$(database)/documents/orders/$(incoming().orderId)).data.ownerId == request.auth.uid
           )
         );
-      allow update: if isVerifiedUser()
+      allow update: if resource != null
+        && isVerifiedUser()
         && isValidTrackingKey(trackingKey)
         && isValidOrderTracking(incoming())
         && incoming().orderId == existing().orderId
         && incoming().orderCode == existing().orderCode
-        && incoming().ownerId == existing().ownerId
         && incoming().updatedAt == request.time
         && (
           isAdmin()
           || (
-            existing().ownerId == request.auth.uid
+            get(/databases/$(database)/documents/orders/$(existing().orderId)).data.ownerId == request.auth.uid
             && incoming().status == 'verification_pending'
             && incoming().paymentStatus == 'verification_pending'
-            && ('upiUtr' in incoming())
-            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentStatus', 'upiUtr', 'updatedAt'])
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentStatus', 'updatedAt'])
           )
         );
       allow delete: if isVerifiedUser() && isValidTrackingKey(trackingKey) && isAdmin();

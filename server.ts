@@ -11,7 +11,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT || 3000);
-const isProduction = process.env.NODE_ENV === 'production';
+const isProduction = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
 
 // Extend Express Request to retain rawBody for Razorpay webhook HMAC verification
 interface RawBodyRequest extends Request {
@@ -179,7 +179,7 @@ function getRazorpayConfig() {
 
 // Server-side only — never exposed to frontend bundles or returned by API routes
 const DEFAULT_GOOGLE_SHEETS_WEBAPP_URL =
-  'https://script.google.com/macros/s/AKfycbxlhLF5YE61fPXWAyXW8QEAWNC_X6AVUxJ0adUsWmUYvSVYJAeJWquFWZiwzP3z9uQ/exec';
+  'https://script.google.com/macros/s/AKfycbxLuXoh-5YVmWkQRckQ6R-ld-pUsZW2VS5gO-abuoXur140Kpo3H68IZjHHQYJj-sc/exec';
 
 const SHEETS_IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1000;
 const submittedSheetsOrders = new Map<string, { orderId: string; savedAt: number }>();
@@ -678,19 +678,6 @@ function checkRateLimit(bucketKey: string, maxRequests: number, windowMs: number
 function getFirestoreString(fields: Record<string, Record<string, unknown>>, key: string): string {
   const v = fields[key]?.stringValue;
   return typeof v === 'string' ? v : '';
-}
-
-function getFirestoreNumber(fields: Record<string, Record<string, unknown>>, key: string): number {
-  const f = fields[key];
-  if (!f) return 0;
-  if (typeof f.integerValue === 'string' || typeof f.integerValue === 'number') {
-    const n = Number(f.integerValue);
-    return Number.isFinite(n) ? n : 0;
-  }
-  if (typeof f.doubleValue === 'number') {
-    return Number.isFinite(f.doubleValue) ? f.doubleValue : 0;
-  }
-  return 0;
 }
 
 function getEmailConfig() {
@@ -1796,6 +1783,15 @@ async function startServer() {
       return;
     }
 
+    const authHeader = req.header('authorization');
+    if (authHeader) {
+      const customerAuth = await verifyCustomerBearerToken(authHeader);
+      if (!customerAuth.ok) {
+        res.status(customerAuth.status).json({ ok: false, message: customerAuth.message });
+        return;
+      }
+    }
+
     if (!firebaseAppletConfig.projectId) {
       res.status(503).json({
         ok: false,
@@ -1817,8 +1813,11 @@ async function startServer() {
       )}/databases/${encodeURIComponent(
         firebaseAppletConfig.databaseId
       )}/documents/order_tracking/${trackingKey}`;
-      const resp = await fetch(url, { signal: controller.signal });
-      if (resp.status === 404) {
+      const resp = await fetch(url, {
+        headers: authHeader ? { Authorization: authHeader } : undefined,
+        signal: controller.signal,
+      });
+      if (resp.status === 404 || resp.status === 403) {
         res.status(404).json({
           ok: false,
           message: 'No order found with that Order ID. Please double-check and try again.',
@@ -1842,21 +1841,24 @@ async function startServer() {
         return;
       }
 
-      // Return strictly PII-free tracking fields (no ownerId, no street address, no email, no phone)
+      const storedOrderCode = getFirestoreString(fields, 'orderCode');
+      if (storedOrderCode.trim().toUpperCase() !== rawOrderId) {
+        res.status(404).json({
+          ok: false,
+          message: 'No order found with that Order ID. Please double-check and try again.',
+        });
+        return;
+      }
+
+      // Return only the customer-facing tracking projection, even for authenticated reads.
       res.status(200).json({
         ok: true,
         order: {
-          orderCode: getFirestoreString(fields, 'orderCode') || rawOrderId,
+          orderCode: storedOrderCode,
           orderDateText: getFirestoreString(fields, 'orderDateText'),
           status: getFirestoreString(fields, 'status') || 'pending_payment',
           paymentMethod: getFirestoreString(fields, 'paymentMethod') || 'cod',
           paymentStatus: getFirestoreString(fields, 'paymentStatus') || 'unpaid',
-          totalInr: getFirestoreNumber(fields, 'totalInr'),
-          itemCount: getFirestoreNumber(fields, 'itemCount'),
-          itemsSummary: getFirestoreString(fields, 'itemsSummary'),
-          city: getFirestoreString(fields, 'city'),
-          district: getFirestoreString(fields, 'district'),
-          pincode: getFirestoreString(fields, 'pincode'),
           expectedDeliveryDate: getFirestoreString(fields, 'expectedDeliveryDate'),
           courierName: getFirestoreString(fields, 'courierName'),
           courierTrackingId: getFirestoreString(fields, 'courierTrackingId'),

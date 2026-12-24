@@ -239,7 +239,6 @@ export function UpiPaymentPanel({ order, onPaymentSubmitted }: UpiPaymentPanelPr
         batch.update(doc(db, 'order_tracking', order.trackingKey), {
           status: 'verification_pending',
           paymentStatus: 'verification_pending',
-          upiUtr: cleanUtr,
           updatedAt: serverTimestamp(),
         });
       }

@@ -1150,36 +1150,6 @@ export function AdminDashboard() {
     if (!/^SWES-[A-Z0-9-]+$/.test(orderCode) || orderCode.length < 6 || orderCode.length > 40) {
       return null;
     }
-    const cleanPincode = (order.pincode || '').trim();
-    if (!/^[1-9][0-9]{5}$/.test(cleanPincode)) return null;
-    if (!order.ownerId) return null;
-
-    let items = orderItemsMap[order.id];
-    if (!items) {
-      const itemsSnap = await getDocs(
-        query(collection(db, 'orders', order.id, 'items'), limit(50))
-      );
-      items = itemsSnap.docs.map((d) => {
-        const data = d.data();
-        return {
-          orderId: String(data.orderId || order.id),
-          ownerId: String(data.ownerId || ''),
-          productId: String(data.productId || ''),
-          sku: String(data.sku || ''),
-          name: String(data.name || ''),
-          unitPriceInr: Number(data.unitPriceInr || 0),
-          quantity: Number(data.quantity || 1),
-          lineTotalInr: Number(data.lineTotalInr || 0),
-        };
-      });
-      setOrderItemsMap((prev) => ({ ...prev, [order.id]: items || [] }));
-    }
-
-    const itemsSummary = (items || [])
-      .map((i) => `${i.name} (x${i.quantity})`)
-      .filter(Boolean)
-      .join(', ')
-      .slice(0, 600);
     const paymentMethod: PaymentMethod =
       order.paymentMethod === 'cod' || order.paymentMethod === 'gpay'
         ? order.paymentMethod
@@ -1188,18 +1158,13 @@ export function AdminDashboard() {
     const snapshot: Record<string, unknown> = {
       orderCode,
       orderId: order.id,
-      ownerId: order.ownerId,
       orderDateText: (order.createdAtText || new Date().toLocaleDateString('en-IN')).slice(0, 64),
-      status: order.status,
+      status: typeof overrides.status === 'string' ? overrides.status : order.status,
       paymentMethod,
-      paymentStatus: order.paymentStatus || 'unpaid',
-      totalInr: Math.max(0, Number(order.totalInr || 0)),
-      itemCount: Math.max(1, Math.min(200, Math.round(Number(order.itemCount || items.length || 1)))),
-      itemsSummary: itemsSummary || 'SWES COLLECTIONS Order',
-      city: (order.city || '').slice(0, 80),
-      district: (order.district || '').slice(0, 80),
-      pincode: cleanPincode,
-      ...overrides,
+      paymentStatus:
+        typeof overrides.paymentStatus === 'string'
+          ? overrides.paymentStatus
+          : order.paymentStatus || 'unpaid',
       updatedAt: serverTimestamp(),
     };
 
@@ -1226,13 +1191,6 @@ export function AdminDashboard() {
       .trim()
       .slice(0, 300);
     if (courierTrackingUrl) snapshot.courierTrackingUrl = courierTrackingUrl;
-
-    const rawUtr = String(order.upiUtr || order.paymentTransactionId || '')
-      .trim()
-      .toUpperCase();
-    if (/^[A-Z0-9]{8,22}$/.test(rawUtr)) {
-      snapshot.upiUtr = rawUtr;
-    }
 
     return snapshot;
   };

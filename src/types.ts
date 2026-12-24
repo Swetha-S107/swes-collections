@@ -247,27 +247,17 @@ export interface SavedAddress {
   source?: 'saved' | 'order' | 'device';
 }
 
-// Privacy-minimized tracking snapshot keyed by SHA-256(lower(orderCode) + ':' + phone)
-// Does NOT store street address, email, or phone number
+// Public tracking snapshot keyed by SHA-256(lower(orderCode)); excludes customer identifiers, addresses, and financial details.
 export interface OrderTrackingRecord {
   orderCode: string;
-  orderId: string;
-  ownerId: string;
   orderDateText: string;
   status: OrderStatus;
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
-  totalInr: number;
-  itemCount: number;
-  itemsSummary: string;
-  city: string;
-  district: string;
-  pincode: string;
   expectedDeliveryDate?: string;
   courierName?: string;
   courierTrackingId?: string;
   courierTrackingUrl?: string;
-  upiUtr?: string;
 }
 
 export interface NotificationDispatchResult {

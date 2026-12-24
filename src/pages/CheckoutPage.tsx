@@ -101,13 +101,10 @@ interface ConfirmedOrderView extends OrderRecord {
 function generateOrderCode(): string {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const bytes = new Uint8Array(12);
-  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
-    crypto.getRandomValues(bytes);
-  } else {
-    for (let i = 0; i < bytes.length; i += 1) {
-      bytes[i] = Math.floor(Math.random() * 256);
-    }
+  if (typeof crypto === 'undefined' || typeof crypto.getRandomValues !== 'function') {
+    throw new Error('Secure order ID generation is unavailable in this browser.');
   }
+  crypto.getRandomValues(bytes);
   const chars = Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
   return `SWES-${new Date().getFullYear()}-${chars.slice(0, 6)}-${chars.slice(6, 12)}`;
 }
@@ -1053,27 +1050,16 @@ export function CheckoutPage() {
         orderPayload.upiApp = 'gpay';
       }
 
-      // Privacy-minimized tracking snapshot keyed by SHA-256(lower(orderCode))
-      // No street address, no phone, no email stored here
+      // Public tracking snapshot contains status and courier details only.
       const trackingPayload: Record<string, unknown> = {
         orderCode,
         orderId,
-        ownerId: user.uid,
         orderDateText,
         status: initialOrderStatus,
         paymentMethod,
         paymentStatus: initialPaymentStatus,
-        totalInr: total,
-        itemCount,
-        itemsSummary,
-        city: city.trim().slice(0, 80),
-        district,
-        pincode: pincode.trim(),
         updatedAt: serverTimestamp(),
       };
-      if (cleanUtr) {
-        trackingPayload.upiUtr = cleanUtr;
-      }
 
       const savedItemRecords: OrderItemRecord[] = verifiedItems.map(
         ({ fromFirestore: _omit, ...item }) => ({

@@ -13,13 +13,9 @@ import {
 } from 'lucide-react';
 import { collection, getDocs, limit, query, where } from 'firebase/firestore';
 import { useStore } from '../context/StoreContext';
-import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import { auth, db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { formatInr } from '../lib/pincode';
-import {
-  getTimelineStepIndex,
-  sanitizeExternalUrl,
-  TRACKING_TIMELINE_STEPS,
-} from '../lib/tracking';
+import { getTimelineStepIndex, sanitizeExternalUrl, TRACKING_TIMELINE_STEPS } from '../lib/tracking';
 import { UpiPaymentPanel } from '../components/UpiPaymentPanel';
 import {
   ORDER_STATUS_LABELS,
@@ -146,7 +142,7 @@ export function TrackOrderPage({ initialOrderCode }: TrackOrderPageProps) {
   const [loading, setLoading] = useState(false);
   const [openPaymentOrderId, setOpenPaymentOrderId] = useState<string | null>(null);
 
-  // Secure Order ID-only lookup via rate-limited backend endpoint
+  // Public tracking lookups go through the rate-limited server endpoint.
   const [trackOrderId, setTrackOrderId] = useState(initialOrderCode || '');
   const [lookupLoading, setLookupLoading] = useState(false);
   const [lookupError, setLookupError] = useState<string | null>(null);
@@ -164,63 +160,39 @@ export function TrackOrderPage({ initialOrderCode }: TrackOrderPageProps) {
 
     setLookupLoading(true);
     try {
-      const resp = await fetch('/api/orders/track', {
+      const currentUser = auth.currentUser;
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (currentUser?.emailVerified) {
+        headers.Authorization = `Bearer ${await currentUser.getIdToken()}`;
+      }
+      const response = await fetch('/api/orders/track', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({ orderId: code }),
       });
-      const json = (await resp.json().catch(() => null)) as {
+      const result = (await response.json()) as {
         ok?: boolean;
         message?: string;
-        order?: {
-          orderCode: string;
-          orderDateText: string;
-          status: OrderRecord['status'];
-          paymentMethod: PaymentMethod;
-          paymentStatus: PaymentStatus;
-          totalInr: number;
-          itemCount: number;
-          itemsSummary: string;
-          city: string;
-          district: string;
-          pincode: string;
-          expectedDeliveryDate?: string;
-          courierName?: string;
-          courierTrackingId?: string;
-          courierTrackingUrl?: string;
-        };
-      } | null;
-
-      if (!resp.ok || !json?.ok || !json.order) {
-        setLookupError(
-          json?.message ||
-            'No order found for that Order ID. Please double-check and try again.'
-        );
+        order?: Partial<OrderTrackingRecord>;
+      };
+      if (!response.ok || !result.ok || !result.order) {
+        setLookupError(result.message || 'No order found for that Order ID. Please double-check and try again.');
         return;
       }
 
-      const d = json.order;
       setTrackedResult({
-        orderCode: String(d.orderCode || code),
-        orderId: '',
-        ownerId: '',
-        orderDateText: String(d.orderDateText || ''),
-        status: (d.status || 'pending_payment') as OrderRecord['status'],
-        paymentMethod: (d.paymentMethod || 'cod') as PaymentMethod,
-        paymentStatus: (d.paymentStatus || 'unpaid') as PaymentStatus,
-        totalInr: Number(d.totalInr || 0),
-        itemCount: Number(d.itemCount || 0),
-        itemsSummary: String(d.itemsSummary || ''),
-        city: String(d.city || ''),
-        district: String(d.district || ''),
-        pincode: String(d.pincode || ''),
+        orderCode: code,
+        orderDateText: String(result.order.orderDateText || ''),
+        status: (result.order.status || 'pending_payment') as OrderRecord['status'],
+        paymentMethod: (result.order.paymentMethod || 'cod') as PaymentMethod,
+        paymentStatus: (result.order.paymentStatus || 'unpaid') as PaymentStatus,
         expectedDeliveryDate:
-          typeof d.expectedDeliveryDate === 'string' ? d.expectedDeliveryDate : '',
-        courierName: typeof d.courierName === 'string' ? d.courierName : '',
+          typeof result.order.expectedDeliveryDate === 'string' ? result.order.expectedDeliveryDate : '',
+        courierName: typeof result.order.courierName === 'string' ? result.order.courierName : '',
         courierTrackingId:
-          typeof d.courierTrackingId === 'string' ? d.courierTrackingId : '',
+          typeof result.order.courierTrackingId === 'string' ? result.order.courierTrackingId : '',
         courierTrackingUrl:
-          typeof d.courierTrackingUrl === 'string' ? d.courierTrackingUrl : '',
+          typeof result.order.courierTrackingUrl === 'string' ? result.order.courierTrackingUrl : '',
       });
     } catch {
       setLookupError('Could not look up your order right now. Please try again shortly.');
@@ -394,13 +366,7 @@ export function TrackOrderPage({ initialOrderCode }: TrackOrderPageProps) {
                     {trackedResult.orderCode}
                   </p>
                   <p className="text-xs text-[#6B555B]">
-                    Order Date: <span className="text-[#2D2226]">{trackedResult.orderDateText}</span> · Destination:{' '}
-                    <span className="text-[#2D2226]">
-                      {trackedResult.city}, {trackedResult.district} ({trackedResult.pincode})
-                    </span>
-                  </p>
-                  <p className="text-xs text-[#5A464C]">
-                    Items ({trackedResult.itemCount}): {trackedResult.itemsSummary}
+                    Order Date: <span className="text-[#2D2226]">{trackedResult.orderDateText}</span>
                   </p>
                 </div>
                 <div className="text-right space-y-1.5">
@@ -419,9 +385,6 @@ export function TrackOrderPage({ initialOrderCode }: TrackOrderPageProps) {
                       {PAYMENT_STATUS_LABELS[trackedResult.paymentStatus] || 'Pending'}
                     </span>
                   </div>
-                  <p className="font-mono text-sm font-medium text-[#2D2226]">
-                    Total: {formatInr(trackedResult.totalInr)}
-                  </p>
                 </div>
               </div>
 

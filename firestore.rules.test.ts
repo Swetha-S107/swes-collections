@@ -129,9 +129,61 @@ async function main(): Promise<void> {
       itemCount: 1, status: 'awaiting_payment', paymentStatus: 'unpaid',
       paymentMethod: 'cod', createdAt: now, updatedAt: now,
     });
+    await setDoc(doc(db, 'order_tracking', 'c'.repeat(64)), {
+      orderCode: 'SWES-2026-TRACK01',
+      orderId: 'swes-2026-track01',
+      orderDateText: '24 Dec 2026',
+      status: 'pending_payment',
+      paymentMethod: 'cod',
+      paymentStatus: 'unpaid',
+      updatedAt: now,
+    });
+    await setDoc(doc(db, 'order_tracking', 'd'.repeat(64)), {
+      orderCode: 'SWES-A0001',
+      orderId: 'order-a',
+      ownerId: 'customer-a',
+      orderDateText: '24 Dec 2026',
+      status: 'verification_pending',
+      paymentMethod: 'upi',
+      paymentStatus: 'verification_pending',
+      totalInr: 299,
+      itemCount: 1,
+      itemsSummary: 'Pearl Hair Clip (x1)',
+      city: 'Chennai',
+      district: 'Chennai',
+      pincode: '600001',
+      upiUtr: 'ABCD12345678',
+      updatedAt: now,
+    });
     await setDoc(doc(db, 'admins', 'admin-a'), {
       uid: 'admin-a', email: 'admin@example.com', grantedAt: now,
     });
+  });
+
+  await run('Anonymous customer can get a safe public order tracking snapshot', async () => {
+    const db = testEnv.unauthenticatedContext().firestore();
+    await assertSucceeds(getDoc(doc(db, 'order_tracking', 'c'.repeat(64))));
+  });
+  await run('Anonymous customer cannot read a legacy private tracking snapshot', async () => {
+    const db = testEnv.unauthenticatedContext().firestore();
+    await assertFails(getDoc(doc(db, 'order_tracking', 'd'.repeat(64))));
+  });
+  await run('Customer A can read their own legacy private tracking snapshot', async () => {
+    await assertSucceeds(getDoc(doc(customerDb('customer-a', 'customer-a@example.com'), 'order_tracking', 'd'.repeat(64))));
+  });
+  await run('Customer B cannot read Customer A legacy private tracking snapshot', async () => {
+    await assertFails(getDoc(doc(customerDb('customer-b', 'customer-b@example.com'), 'order_tracking', 'd'.repeat(64))));
+  });
+  await run('Verified admin can read a legacy private tracking snapshot', async () => {
+    const db = testEnv.authenticatedContext('admin-a', {
+      email: 'admin@example.com',
+      email_verified: true,
+    }).firestore();
+    await assertSucceeds(getDoc(doc(db, 'order_tracking', 'd'.repeat(64))));
+  });
+  await run('Anonymous customer cannot list order tracking snapshots', async () => {
+    const db = testEnv.unauthenticatedContext().firestore();
+    await assertFails(getDocs(collection(db, 'order_tracking')));
   });
 
   await run('Customer A can access own cart', async () => {
@@ -218,17 +270,10 @@ async function main(): Promise<void> {
       tx.set(doc(db, 'order_tracking', trackingKey), {
         orderCode: 'SWES-2026-TESTTX0001',
         orderId,
-        ownerId: 'customer-a',
         orderDateText: '24 Dec 2026',
         status: 'pending_payment',
         paymentMethod: 'cod',
         paymentStatus: 'unpaid',
-        totalInr: 299,
-        itemCount: 1,
-        itemsSummary: 'Ivory Pearl Claw Clip (x1)',
-        city: 'Chennai',
-        district: 'Chennai',
-        pincode: '600001',
         updatedAt: serverTimestamp(),
       });
       tx.set(doc(db, 'orders', orderId, 'items', 'item_1'), {
@@ -273,19 +318,25 @@ async function main(): Promise<void> {
     await assertSucceeds(setDoc(doc(db, 'order_tracking', 'a'.repeat(64)), {
       orderCode: 'SWES-2026-TEST0001',
       orderId,
-      ownerId: 'customer-a',
       orderDateText: '24 Dec 2026',
       status: 'pending_payment',
       paymentMethod: 'cod',
       paymentStatus: 'unpaid',
-      totalInr: 259,
-      itemCount: 1,
-      itemsSummary: 'Pearl Hair Clip (x1)',
-      city: 'Chennai',
-      district: 'Chennai',
-      pincode: '600001',
       updatedAt: serverTimestamp(),
     }));
+    await run('Customer cannot create tracking snapshot with private fields', async () => {
+      await assertFails(setDoc(doc(db, 'order_tracking', 'e'.repeat(64)), {
+        orderCode: 'SWES-2026-TEST0001',
+        orderId,
+        orderDateText: '24 Dec 2026',
+        status: 'pending_payment',
+        paymentMethod: 'cod',
+        paymentStatus: 'unpaid',
+        ownerId: 'customer-a',
+        upiUtr: 'ABCD12345678',
+        updatedAt: serverTimestamp(),
+      }));
+    });
     await assertSucceeds(setDoc(doc(db, 'orders', orderId, 'items', 'item_1'), {
       orderId,
       ownerId: 'customer-a',
