@@ -14,7 +14,7 @@ interface ProductDetailPageProps {
 }
 
 export function ProductDetailPage({ productId }: ProductDetailPageProps) {
-  const { products, settings, wishlist, toggleWishlist, addToCart, navigate, setCartDrawerOpen } =
+  const { products, wishlist, toggleWishlist, addToCart, navigate, setCartDrawerOpen } =
     useStore();
   const [quantity, setQuantity] = useState(1);
   const [galleryUrls, setGalleryUrls] = useState<string[]>([]);
@@ -135,7 +135,6 @@ export function ProductDetailPage({ productId }: ProductDetailPageProps) {
     productId: product.id,
     sku: product.sku,
     quantity,
-    whatsappNumber: settings.whatsappNumber,
   });
 
   return (

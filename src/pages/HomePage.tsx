@@ -18,10 +18,9 @@ export function HomePage() {
   const { products, categories, settings, wishlist, toggleWishlist, addToCart, navigate } =
     useStore();
 
-  const whatsappDisplay = formatWhatsAppDisplay(settings.whatsappNumber);
+  const whatsappDisplay = formatWhatsAppDisplay();
   const generalWhatsAppUrl = buildWhatsAppLink(
-    'Hello SWES COLLECTIONS! I would like to enquire about your latest collections.',
-    settings.whatsappNumber
+    'Hello SWES COLLECTIONS! I would like to enquire about your latest collections.'
   );
   const instagramHandle = settings.instagramHandle?.trim() || '@swes_softies';
   const instagramUrl = buildInstagramUrl(instagramHandle);

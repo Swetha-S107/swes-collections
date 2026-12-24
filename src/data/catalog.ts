@@ -16,7 +16,7 @@ export const BRAND_IMAGES = {
 export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   brandName: 'SWES COLLECTIONS',
   tagline: 'Your Style. Your Collection. Your Identity.',
-  whatsappNumber: '+91 8870315002',
+  whatsappNumber: '',
   instagramHandle: '@swes_softies',
   deliveryChargeInr: 0,
   freeDeliveryThresholdInr: 0,
@@ -28,11 +28,11 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   upiPayeeName: 'SWES COLLECTIONS',
   upiInstructions:
     'Complete the exact order amount transfer using Google Pay, PhonePe, Paytm, or any UPI app, then enter your UTR / transaction reference number below for manual verification.',
-  announcementText: 'Delivering across Tamil Nadu · Enquiries via WhatsApp +91 8870315002',
+  announcementText: 'Delivering across Tamil Nadu · Enquiries via WhatsApp @SweethaaS',
   shippingPolicy:
     'SWES COLLECTIONS currently delivers to supported pincodes across Tamil Nadu, India. Final shipping charges and free-delivery thresholds are configured by the store owner in the Admin Dashboard and shown prior to order confirmation. Dispatch timelines will be confirmed on WhatsApp or email once your order is verified.',
   returnPolicy:
-    'Due to hygiene standards for hair accessories, earrings, and personal beauty items, returns are accepted only for damaged or incorrect items reported within 48 hours of delivery with an unboxing photo or video. Contact us on WhatsApp at +91 8870315002 for assistance.',
+    'Due to hygiene standards for hair accessories, earrings, and personal beauty items, returns are accepted only for damaged or incorrect items reported within 48 hours of delivery with an unboxing photo or video. Contact us on WhatsApp at @SweethaaS for assistance.',
   privacyPolicy:
     'Customer details (name, phone number, email, Tamil Nadu delivery address, and optional UPI payment proof) are collected solely to process, verify, and deliver your orders and respond to enquiries. SWES COLLECTIONS never sells or shares your personal information with third parties for advertising.',
   termsPolicy:

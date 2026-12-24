@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Check, Heart, MessageCircle, ShoppingBag } from 'lucide-react';
 import type { Product } from '../types';
-import { useStore } from '../context/StoreContext';
 import { buildProductWhatsAppUrl, formatInr } from '../lib/pincode';
 import { isProductInStock } from '../lib/inventory';
 import { SmartImage } from './SmartImage';
@@ -21,7 +20,6 @@ export function ProductCard({
   onAddToCart,
   onOpenProduct,
 }: ProductCardProps) {
-  const { settings } = useStore();
   const [justAdded, setJustAdded] = useState(false);
 
   const effectivePrice =
@@ -38,7 +36,6 @@ export function ProductCard({
     priceInr: effectivePrice,
     productId: product.id,
     sku: product.sku,
-    whatsappNumber: settings.whatsappNumber,
   });
 
   const handleQuickAdd = (e: React.MouseEvent) => {

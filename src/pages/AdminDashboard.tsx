@@ -3645,12 +3645,12 @@ export function AdminDashboard() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-4 border-b border-[#F0E3E7]">
               <div>
                 <label className="block text-xs font-medium mb-1.5">
-                  Business WhatsApp Number (for Enquiries)
+                  WhatsApp Number (Admin Contact Alerts)
                 </label>
                 <input
                   type="tel"
                   maxLength={24}
-                  placeholder="+91 8870315002"
+                  placeholder="Business WhatsApp number"
                   value={settingsDraft.whatsappNumber}
                   onChange={(e) =>
                     setSettingsDraft({
@@ -3661,7 +3661,7 @@ export function AdminDashboard() {
                   className="w-full px-3 py-2 border border-[#E6D3D8] bg-[#FCF9F7] text-sm font-mono focus:outline-none focus:border-[#A94B65]"
                 />
                 <p className="text-[11px] text-[#6B555B] mt-1">
-                  Powers customer-initiated WhatsApp Enquiry buttons on product cards, product pages, home, and contact. No automatic WhatsApp confirmations are sent.
+                  Fallback recipient for server-side WhatsApp alerts about customer contact messages. Public contact buttons use a generic WhatsApp link and do not display this number.
                 </p>
               </div>
               <div>

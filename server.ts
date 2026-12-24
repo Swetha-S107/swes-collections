@@ -1135,7 +1135,7 @@ async function startServer() {
                   <p style="margin:0;">With love,<br/><strong>SWES COLLECTIONS</strong></p>
                 </div>
                 <p style="font-family:sans-serif;font-size:11px;color:#7D656C;margin:24px 0 0;padding-top:14px;border-top:1px solid #F0E3E7;text-align:center;">
-                  Your Style. Your Collection. Your Identity. · WhatsApp Support: +91 8870315002
+                  Your Style. Your Collection. Your Identity. · WhatsApp Support: @SweethaaS
                 </p>
               </div>
             </div>

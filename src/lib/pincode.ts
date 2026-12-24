@@ -205,39 +205,21 @@ export function formatInr(amount: number): string {
   }).format(Number.isFinite(amount) ? amount : 0);
 }
 
-export const WHATSAPP_NUMBER = '+91 8870315002';
-export const WHATSAPP_URL = 'https://wa.me/918870315002';
+export const WHATSAPP_USERNAME = '@SweethaaS';
+export const WHATSAPP_URL = 'https://wa.me/';
 export const INSTAGRAM_HANDLE = '@swes_softies';
 export const INSTAGRAM_URL = 'https://www.instagram.com/swes_softies/';
 
-export function sanitizeWhatsAppDigits(raw?: string): string {
-  const digits = String(raw || '').replace(/\D/g, '');
-  if (!digits) return '918870315002';
-  if (digits.length === 10 && /^[6-9]/.test(digits)) {
-    return `91${digits}`;
-  }
-  if (digits.length >= 11 && digits.length <= 15) {
-    return digits;
-  }
-  return '918870315002';
+export function formatWhatsAppDisplay(): string {
+  return WHATSAPP_USERNAME;
 }
 
-export function formatWhatsAppDisplay(raw?: string): string {
-  const trimmed = String(raw || '').trim();
-  if (!trimmed) return WHATSAPP_NUMBER;
-  const digits = sanitizeWhatsAppDigits(trimmed);
-  if (digits.startsWith('91') && digits.length === 12) {
-    return `+91 ${digits.slice(2)}`;
-  }
-  return trimmed;
+export function buildWhatsAppBaseUrl(): string {
+  return WHATSAPP_URL;
 }
 
-export function buildWhatsAppBaseUrl(rawNumber?: string): string {
-  return `https://wa.me/${sanitizeWhatsAppDigits(rawNumber)}`;
-}
-
-export function buildWhatsAppLink(message: string, rawNumber?: string): string {
-  return `${buildWhatsAppBaseUrl(rawNumber)}?text=${encodeURIComponent(message)}`;
+export function buildWhatsAppLink(message: string): string {
+  return `${buildWhatsAppBaseUrl()}?text=${encodeURIComponent(message)}`;
 }
 
 export function buildProductShareUrl(productId: string): string {
@@ -253,7 +235,6 @@ export function buildProductWhatsAppUrl(params: {
   productId: string;
   sku?: string;
   quantity?: number;
-  whatsappNumber?: string;
 }): string {
   const lines = [
     'Hello SWES COLLECTIONS! I would like to enquire about this product:',
@@ -263,7 +244,7 @@ export function buildProductWhatsAppUrl(params: {
     ...(params.quantity && params.quantity > 1 ? [`Quantity: ${params.quantity}`] : []),
     `Link: ${buildProductShareUrl(params.productId)}`,
   ];
-  return buildWhatsAppLink(lines.join('\n'), params.whatsappNumber);
+  return buildWhatsAppLink(lines.join('\n'));
 }
 
 export function buildInstagramUrl(handle?: string): string {

@@ -11,10 +11,9 @@ export function Footer() {
   const { navigate, route, settings } = useStore();
 
   const whatsappUrl = buildWhatsAppLink(
-    'Hello SWES COLLECTIONS! I have a general enquiry about your accessories.',
-    settings.whatsappNumber
+    'Hello SWES COLLECTIONS! I have a general enquiry about your accessories.'
   );
-  const whatsappDisplay = formatWhatsAppDisplay(settings.whatsappNumber);
+  const whatsappDisplay = formatWhatsAppDisplay();
   const igHandle = settings.instagramHandle || INSTAGRAM_HANDLE;
   const igUrl = buildInstagramUrl(igHandle);
 

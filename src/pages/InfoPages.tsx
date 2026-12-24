@@ -71,10 +71,9 @@ export function ContactPage() {
   const [sending, setSending] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
-  const whatsappDisplay = formatWhatsAppDisplay(settings.whatsappNumber);
+  const whatsappDisplay = formatWhatsAppDisplay();
   const whatsappUrl = buildWhatsAppLink(
-    'Hello SWES COLLECTIONS! I have a question about your products and collections.',
-    settings.whatsappNumber
+    'Hello SWES COLLECTIONS! I have a question about your products and collections.'
   );
   const instagramHandle = settings.instagramHandle?.trim() || '@swes_softies';
   const instagramUrl = buildInstagramUrl(instagramHandle);

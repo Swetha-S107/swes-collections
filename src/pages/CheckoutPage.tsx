@@ -2574,7 +2574,7 @@ export function CheckoutPage() {
                 className="w-full py-2.5 px-4 border border-[#2D2226] text-[#2D2226] text-xs font-medium hover:bg-[#F5EDE8] transition-colors inline-flex items-center justify-center gap-2"
               >
                 <MessageCircle className="w-4 h-4" />
-                WhatsApp Support (+91 8870315002)
+                WhatsApp Support · @SweethaaS
               </a>
             </div>
           </aside>

@@ -47,10 +47,9 @@ export function Navbar() {
     };
   }, [clearAuthError]);
   const generalWhatsAppUrl = buildWhatsAppLink(
-    'Hello SWES COLLECTIONS! I would like to enquire about your accessories collection.',
-    settings.whatsappNumber
+    'Hello SWES COLLECTIONS! I would like to enquire about your accessories collection.'
   );
-  const whatsappDisplay = formatWhatsAppDisplay(settings.whatsappNumber);
+  const whatsappDisplay = formatWhatsAppDisplay();
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
