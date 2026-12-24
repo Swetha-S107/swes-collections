@@ -50,6 +50,10 @@ export function Navbar() {
     'Hello SWES COLLECTIONS! I would like to enquire about your accessories collection.'
   );
   const whatsappDisplay = formatWhatsAppDisplay();
+  const publicAnnouncementText = settings.announcementText
+    .replace(/\+?\d(?:[\s().-]*\d){9,14}/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -113,7 +117,7 @@ export function Navbar() {
             rel="noopener noreferrer"
             className="truncate max-w-[85vw] tracking-[0.02em] hover:text-[#D8BD8D] transition-colors"
           >
-            {settings.announcementText}
+            {publicAnnouncementText}
           </a>
           <button
             type="button"

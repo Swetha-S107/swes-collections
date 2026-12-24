@@ -28,7 +28,7 @@ export const DEFAULT_STORE_SETTINGS: StoreSettings = {
   upiPayeeName: 'SWES COLLECTIONS',
   upiInstructions:
     'Complete the exact order amount transfer using Google Pay, PhonePe, Paytm, or any UPI app, then enter your UTR / transaction reference number below for manual verification.',
-  announcementText: 'Delivering across Tamil Nadu · Enquiries via WhatsApp @SweethaaS',
+  announcementText: 'Delivering across Tamil Nadu · Enquiries via WhatsApp',
   shippingPolicy:
     'SWES COLLECTIONS currently delivers to supported pincodes across Tamil Nadu, India. Final shipping charges and free-delivery thresholds are configured by the store owner in the Admin Dashboard and shown prior to order confirmation. Dispatch timelines will be confirmed on WhatsApp or email once your order is verified.',
   returnPolicy:
